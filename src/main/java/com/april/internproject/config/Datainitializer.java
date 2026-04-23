@@ -22,7 +22,7 @@ public class Datainitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        log.info("🌱 Initializing test data...");
+        log.info("Initializing test data...");
 
         // Check if data already exists
         if (userRepository.count() > 0) {
@@ -50,7 +50,7 @@ public class Datainitializer implements CommandLineRunner {
         userRepository.save(user2);
         userRepository.save(user3);
 
-        log.info("✅ Created {} users", userRepository.count());
+        log.info("Created {} users", userRepository.count());
 
         // Create test bots
         Bot bot1 = Bot.builder()
@@ -84,10 +84,10 @@ public class Datainitializer implements CommandLineRunner {
         botRepository.save(bot4);
         botRepository.save(bot5);
 
-        log.info("✅ Created {} bots", botRepository.count());
+        log.info("Created {} bots", botRepository.count());
 
-        log.info("🎉 Test data initialization complete!");
-        log.info("📝 Users: alice (ID: 1), bob (ID: 2), charlie (ID: 3)");
-        log.info("🤖 Bots: TechBot (ID: 1), FunnyBot (ID: 2), WiseBot (ID: 3), SportsBot (ID: 4), FoodBot (ID: 5)");
+        log.info("Test data initialization complete!");
+        log.info("Users: alice (ID: 1), bob (ID: 2), charlie (ID: 3)");
+        log.info("Bots: TechBot (ID: 1), FunnyBot (ID: 2), WiseBot (ID: 3), SportsBot (ID: 4), FoodBot (ID: 5)");
     }
 }

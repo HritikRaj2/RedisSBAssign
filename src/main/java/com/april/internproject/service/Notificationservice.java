@@ -12,16 +12,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
-/**
- * NotificationService - Smart Notification Batching
- *
- * Implements the notification throttling strategy:
- * 1. First notification → Send immediately + Set cooldown
- * 2. Subsequent notifications → Queue in Redis list
- * 3. CRON job every 5 minutes → Sweep and send batched notifications
- *
- * This prevents notification spam while keeping users engaged
- */
+
 @Service
 @Slf4j
 @EnableScheduling
@@ -87,21 +78,14 @@ public class Notificationservice {
         log.debug("Queued notification for user {}: {}", userId, notification);
     }
 
-    /**
-     * Set cooldown to prevent immediate notifications for next 15 minutes
-     */
+
     private void setNotificationCooldown(Long userId) {
         String cooldownKey = String.format(COOLDOWN_KEY, userId);
         redisTemplate.opsForValue().set(cooldownKey, "1", COOLDOWN_MINUTES, TimeUnit.MINUTES);
         log.debug("Set {}-minute cooldown for user {}", COOLDOWN_MINUTES, userId);
     }
 
-    /**
-     * CRON SWEEPER - Runs every 5 minutes (for testing)
-     * In production, this would run every 15 minutes
-     *
-     * Scans for users with pending notifications and sends batched summaries
-     */
+
     @Scheduled(fixedRate = 5 * 60 * 1000) // Every 5 minutes
     public void sweepPendingNotifications() {
         log.info("🧹 Starting notification sweep...");
@@ -131,14 +115,11 @@ public class Notificationservice {
             }
         }
 
-        log.info("✅ Sweep complete: {} users processed, {} notifications sent",
+        log.info("Sweep complete: {} users processed, {} notifications sent",
                 processedUsers, totalNotifications);
     }
 
-    /**
-     * Process all pending notifications for a single user
-     * Returns the count of notifications processed
-     */
+
     private int processPendingNotificationsForUser(Long userId) {
         String pendingKey = String.format(PENDING_NOTIFS_KEY, userId);
 
@@ -177,9 +158,7 @@ public class Notificationservice {
         return count;
     }
 
-    /**
-     * Utility method to manually trigger sweep (for testing)
-     */
+
     public void triggerManualSweep() {
         log.info("Manual sweep triggered");
         sweepPendingNotifications();

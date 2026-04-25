@@ -24,7 +24,6 @@ public class Datainitializer implements CommandLineRunner {
     public void run(String... args) {
         log.info("Initializing test data...");
 
-        // Check if data already exists
         if (userRepository.count() > 0) {
             log.info("Database already contains data. Skipping initialization.");
             return;

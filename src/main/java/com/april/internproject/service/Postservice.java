@@ -31,7 +31,7 @@ public class Postservice {
     public Post createPost(Createpostrequest request) {
         log.info("Creating post by {} {}", request.getAuthorType(), request.getAuthorId());
 
-        // Validate author exists
+
         validateAuthor(request.getAuthorId(), request.getAuthorType());
 
         Post post = Post.builder()
@@ -52,30 +52,28 @@ public class Postservice {
     public void likePost(Long postId, Likepostrequest request) {
         log.info("User {} liking post {}", request.getUserId(), postId);
 
-        // Validate post exists
+
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Post not found with ID: " + postId
                 ));
 
-        // Validate user exists
+
         User user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "User not found with ID: " + request.getUserId()
                 ));
 
-        // Update virality score in Redis (+20 points for human like)
+
         viralityService.incrementViralityForHumanLike(postId);
 
         log.info("Post {} liked by user {}. New virality score: {}",
                 postId, request.getUserId(), viralityService.getViralityScore(postId));
     }
 
-    /**
-     * Get a post by ID
-     */
+
     public Post getPost(Long postId) {
         return postRepository.findById(postId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -84,9 +82,7 @@ public class Postservice {
                 ));
     }
 
-    /**
-     * Validate that the author exists in the database
-     */
+
     private void validateAuthor(Long authorId, Post.AuthorType authorType) {
         if (authorType == Post.AuthorType.USER) {
             userRepository.findById(authorId)

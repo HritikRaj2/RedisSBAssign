@@ -27,42 +27,32 @@ public class Commentservice {
     private final Viralityservice viralityService;
     private final Notificationservice notificationService;
 
-    /**
-     * Add a comment to a post
-     *
-     * WORKFLOW:
-     * 1. Validate post and author exist
-     * 2. Calculate comment depth
-     * 3. Check Redis guardrails (for bot comments)
-     * 4. Save comment to database
-     * 5. Update virality score
-     * 6. Send notification
-     */
+
     @Transactional
     public Comment addComment(Long postId, Createcommentrequest request) {
         log.info("Adding comment by {} {} to post {}",
                 request.getAuthorType(), request.getAuthorId(), postId);
 
-        // 1. Validate post exists
+
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Post not found with ID: " + postId
                 ));
 
-        // 2. Validate author exists
+
         validateAuthor(request.getAuthorId(), request.getAuthorType());
 
-        // 3. Calculate depth level
+
         int depthLevel = calculateDepthLevel(request.getParentCommentId());
 
-        // 4. CHECK REDIS GUARDRAILS (only for bot comments)
+
         if (request.getAuthorType() == Post.AuthorType.BOT) {
-            // Get the human author of the post for cooldown check
+
             Long humanAuthorId = post.getAuthorType() == Post.AuthorType.USER ?
                     post.getAuthorId() : null;
 
-            // This will throw exception if any guardrail is violated
+
             viralityService.checkBotCommentGuardrails(
                     postId,
                     request.getAuthorId(),
@@ -71,7 +61,7 @@ public class Commentservice {
             );
         }
 
-        // 5. Save comment to database (only if guardrails passed!)
+
         Comment comment = Comment.builder()
                 .postId(postId)
                 .parentCommentId(request.getParentCommentId())
@@ -86,14 +76,14 @@ public class Commentservice {
         log.info("Comment created with ID: {} at depth level {}",
                 savedComment.getId(), depthLevel);
 
-        // 6. Update virality score
+
         if (request.getAuthorType() == Post.AuthorType.BOT) {
             viralityService.incrementViralityForBotReply(postId);
         } else {
             viralityService.incrementViralityForHumanComment(postId);
         }
 
-        // 7. Send notification if bot commented on user's post
+
         if (request.getAuthorType() == Post.AuthorType.BOT &&
                 post.getAuthorType() == Post.AuthorType.USER) {
 
@@ -114,15 +104,10 @@ public class Commentservice {
         return savedComment;
     }
 
-    /**
-     * Calculate the depth level of a comment
-     * - Top-level comment (no parent) = depth 0
-     * - Reply to top-level = depth 1
-     * - And so on...
-     */
+
     private int calculateDepthLevel(Long parentCommentId) {
         if (parentCommentId == null) {
-            return 0; // Top-level comment
+            return 0;
         }
 
         Comment parentComment = commentRepository.findById(parentCommentId)
@@ -134,9 +119,7 @@ public class Commentservice {
         return parentComment.getDepthLevel() + 1;
     }
 
-    /**
-     * Validate that the author exists in the database
-     */
+
     private void validateAuthor(Long authorId, Post.AuthorType authorType) {
         if (authorType == Post.AuthorType.USER) {
             userRepository.findById(authorId)
